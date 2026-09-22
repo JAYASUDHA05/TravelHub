@@ -1,0 +1,16 @@
+.featured-packages {
+  padding: 80px 60px;
+}
+
+.featured-packages h2 {
+  text-align: center;
+  color: var(--primary-color);
+  margin-bottom: 40px;
+}
+
+.packages-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}

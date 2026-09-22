@@ -1,0 +1,118 @@
+.package-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.package-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.package-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.package-agency {
+  display: block;
+  margin-bottom: 6px;
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.package-card h2 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.package-destination {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.package-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #fff7ed;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.package-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 17px 0;
+}
+
+.package-price span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.package-price strong {
+  color: #1565c0;
+  font-size: 23px;
+}
+
+.package-price small {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.package-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.package-features div {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.package-features svg {
+  flex-shrink: 0;
+  color: #1565c0;
+}
+
+.package-view-button {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: #1565c0;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.package-view-button:hover {
+  background: #0d47a1;
+}

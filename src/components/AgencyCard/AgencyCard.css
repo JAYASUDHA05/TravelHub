@@ -1,0 +1,48 @@
+.agency-card {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  transition: 0.3s;
+}
+
+.agency-card:hover {
+  transform: translateY(-6px);
+}
+
+.agency-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.agency-header h2 {
+  color: #1565c0;
+  font-size: 22px;
+}
+
+.agency-city {
+  margin: 15px 0;
+  color: #666;
+}
+
+.agency-description {
+  color: #444;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.agency-buttons button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #1565c0;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.agency-buttons button:hover {
+  background: #0d47a1;
+}

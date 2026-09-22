@@ -1,0 +1,147 @@
+.signup-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #1565c0, #42a5f5);
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+
+.signup-card {
+  width: 460px;
+  max-width: 100%;
+  background: white;
+  border-radius: 15px;
+  padding: 40px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.signup-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.signup-header h1 {
+  color: #1565c0;
+  margin: 0 0 10px;
+}
+
+.signup-header p {
+  color: #666;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.signup-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.signup-field {
+  margin-bottom: 17px;
+}
+
+.signup-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+.signup-field input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.signup-field input:focus {
+  outline: none;
+  border-color: #1565c0;
+  box-shadow: 0 0 8px rgba(21, 101, 192, 0.25);
+}
+
+/* Password */
+
+.signup-password {
+  position: relative;
+}
+
+.signup-password input {
+  padding-right: 48px;
+}
+
+.signup-password-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #1565c0;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 3px;
+}
+
+.signup-password-icon:hover {
+  background: transparent;
+  color: #0d47a1;
+}
+
+/* Create Account button */
+
+.signup-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 8px;
+  background: #1565c0;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.signup-button:hover {
+  background: #0d47a1;
+}
+
+/* Login link */
+
+.signup-login {
+  text-align: center;
+  margin-top: 22px;
+}
+
+.signup-login p {
+  color: #666;
+  font-size: 14px;
+  margin: 0;
+}
+
+.signup-login a {
+  color: #1565c0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-login a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+  .signup-card {
+    padding: 30px 25px;
+  }
+
+  .signup-header h1 {
+    font-size: 26px;
+  }
+}

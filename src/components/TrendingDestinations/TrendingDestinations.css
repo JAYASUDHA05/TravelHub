@@ -1,0 +1,17 @@
+.trending-section {
+  padding: 80px 60px;
+}
+
+.trending-section h2 {
+  text-align: center;
+  color: #1565c0;
+  margin-bottom: 40px;
+  font-size: 2rem;
+}
+
+.destination-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}

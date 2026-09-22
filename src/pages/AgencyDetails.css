@@ -1,0 +1,734 @@
+/* =========================
+   PAGE
+========================= */
+
+.agency-details-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 60px;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.agency-details-hero {
+  background: linear-gradient(
+    135deg,
+    #1565c0,
+    #1976d2
+  );
+
+  padding: 30px;
+
+  color: white;
+}
+
+.back-agencies-btn {
+  border: none;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  color: white;
+
+  padding: 9px 16px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+
+  margin-bottom: 30px;
+}
+
+.back-agencies-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.agency-hero-content {
+  display: flex;
+
+  align-items: center;
+
+  gap: 22px;
+}
+
+.agency-logo-placeholder {
+  width: 85px;
+  height: 85px;
+
+  border-radius: 20px;
+
+  background: white;
+
+  color: #1565c0;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  font-size: 36px;
+
+  font-weight: bold;
+}
+
+.agency-hero-info h1 {
+  margin: 0 0 8px;
+
+  font-size: 32px;
+}
+
+.agency-city {
+  margin: 0 0 12px;
+
+  opacity: 0.9;
+}
+
+.agency-hero-rating {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  padding: 7px 12px;
+
+  border-radius: 8px;
+
+  font-weight: bold;
+}
+
+.agency-hero-rating span {
+  font-size: 12px;
+
+  font-weight: normal;
+}
+
+
+/* =========================
+   ABOUT
+========================= */
+
+.agency-about-section {
+  padding: 35px 30px;
+
+  display: grid;
+
+  grid-template-columns: 1.6fr 1fr;
+
+  gap: 30px;
+
+  background: white;
+}
+
+.agency-about h2,
+.agency-services h2,
+.agency-packages h2,
+.why-agency-section h2 {
+  color: #1565c0;
+
+  margin-top: 0;
+}
+
+.agency-about p {
+  color: #666;
+
+  line-height: 1.7;
+
+  margin: 0;
+}
+
+
+/* =========================
+   QUICK INFO
+========================= */
+
+.agency-quick-info {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 10px;
+}
+
+.agency-quick-info div {
+  background: #f5f8fc;
+
+  border-radius: 12px;
+
+  padding: 15px;
+
+  text-align: center;
+}
+
+.agency-quick-info span {
+  display: block;
+
+  font-size: 22px;
+
+  margin-bottom: 5px;
+}
+
+.agency-quick-info strong {
+  display: block;
+
+  color: #333;
+
+  font-size: 15px;
+}
+
+.agency-quick-info small {
+  display: block;
+
+  color: #888;
+
+  margin-top: 4px;
+}
+
+
+/* =========================
+   SERVICES
+========================= */
+
+.agency-services {
+  padding: 30px;
+
+  background: #f7f9fc;
+}
+
+.services-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, 1fr);
+
+  gap: 15px;
+}
+
+.service-item {
+  background: white;
+
+  padding: 18px;
+
+  border-radius: 12px;
+
+  text-align: center;
+
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.service-item span {
+  color: #2e7d32;
+
+  font-size: 20px;
+}
+
+.service-item p {
+  margin: 8px 0 0;
+
+  font-size: 13px;
+
+  color: #555;
+}
+
+
+/* =========================
+   PACKAGES
+========================= */
+
+.agency-packages {
+  padding: 40px 30px;
+
+  background: white;
+}
+
+.packages-heading {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 25px;
+}
+
+.packages-heading h2 {
+  margin-bottom: 7px;
+}
+
+.packages-heading p {
+  margin: 0;
+
+  color: #777;
+}
+
+.packages-heading > span {
+  background: #eef5ff;
+
+  color: #1565c0;
+
+  padding: 8px 14px;
+
+  border-radius: 20px;
+
+  font-size: 13px;
+
+  font-weight: bold;
+}
+
+
+/* =========================
+   PACKAGE GRID
+========================= */
+
+.agency-package-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 22px;
+}
+
+.agency-package-card {
+  border: 1px solid #e3e7ed;
+
+  border-radius: 16px;
+
+  padding: 22px;
+
+  background: white;
+
+  transition: 0.2s;
+}
+
+.agency-package-card:hover {
+  border-color: #b8d1f5;
+
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Package top */
+
+.package-card-top {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.package-card-top h3 {
+  margin: 0 0 7px;
+
+  color: #333;
+}
+
+.package-card-top p {
+  margin: 0;
+
+  color: #777;
+
+  font-size: 13px;
+}
+
+.package-rating {
+  background: #fff3cd;
+
+  height: fit-content;
+
+  padding: 7px 9px;
+
+  border-radius: 7px;
+
+  font-size: 13px;
+
+  font-weight: bold;
+}
+
+
+/* Price */
+
+.package-price-section {
+  margin: 20px 0;
+
+  padding: 15px;
+
+  background: #f4f8ff;
+
+  border-radius: 12px;
+}
+
+.package-price-section span,
+.package-price-section small {
+  display: block;
+
+  color: #777;
+
+  font-size: 12px;
+}
+
+.package-price-section strong {
+  display: inline-block;
+
+  color: #1565c0;
+
+  font-size: 25px;
+
+  margin: 4px 5px 2px 0;
+}
+
+
+/* Package details */
+
+.package-details-list {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.package-details-list > div {
+  display: flex;
+
+  gap: 9px;
+
+  align-items: flex-start;
+}
+
+.package-details-list > div > span {
+  font-size: 18px;
+}
+
+.package-details-list small {
+  display: block;
+
+  color: #888;
+
+  font-size: 11px;
+}
+
+.package-details-list strong {
+  display: block;
+
+  color: #444;
+
+  font-size: 13px;
+
+  margin-top: 2px;
+}
+
+
+/* Inclusions */
+
+.package-inclusions {
+  border-top: 1px solid #eee;
+
+  padding-top: 15px;
+}
+
+.package-inclusions h4 {
+  margin: 0 0 8px;
+
+  font-size: 14px;
+}
+
+.package-inclusions ul {
+  list-style: none;
+
+  padding: 0;
+
+  margin: 0;
+}
+
+.package-inclusions li {
+  color: #555;
+
+  font-size: 12px;
+
+  padding: 3px 0;
+}
+
+
+/* Package buttons */
+
+.package-card-actions {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 10px;
+
+  margin-top: 20px;
+}
+
+.package-card-actions button {
+  padding: 11px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 13px;
+}
+
+.view-itinerary-btn {
+  border: 1px solid #1565c0;
+
+  background: white;
+
+  color: #1565c0;
+}
+
+.view-itinerary-btn:hover {
+  background: #eef5ff;
+}
+
+.book-package-btn {
+  border: 1px solid #1565c0;
+
+  background: #1565c0;
+
+  color: white;
+
+  font-weight: bold;
+}
+
+.book-package-btn:hover {
+  background: #0d47a1;
+}
+
+
+/* =========================
+   WHY CHOOSE
+========================= */
+
+.why-agency-section {
+  padding: 40px 30px;
+
+  background: #f7f9fc;
+
+  text-align: center;
+}
+
+.why-agency-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 18px;
+}
+
+.why-agency-grid > div {
+  background: white;
+
+  padding: 22px;
+
+  border-radius: 14px;
+}
+
+.why-agency-grid span {
+  font-size: 25px;
+}
+
+.why-agency-grid h3 {
+  font-size: 15px;
+
+  color: #333;
+
+  margin: 10px 0 7px;
+}
+
+.why-agency-grid p {
+  margin: 0;
+
+  color: #777;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================
+   CONTACT
+========================= */
+
+.agency-contact {
+  margin: 30px;
+
+  padding: 35px;
+
+  border-radius: 18px;
+
+  background: #1565c0;
+
+  color: white;
+
+  text-align: center;
+}
+
+.agency-contact h2 {
+  margin: 0 0 10px;
+}
+
+.agency-contact p {
+  margin: 0 0 20px;
+
+  opacity: 0.9;
+}
+
+.agency-contact button {
+  padding: 11px 22px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: white;
+
+  color: #1565c0;
+
+  font-weight: bold;
+
+  cursor: pointer;
+}
+
+
+/* =========================
+   NOT FOUND
+========================= */
+
+.agency-not-found {
+  max-width: 500px;
+
+  margin: 100px auto;
+
+  text-align: center;
+
+  padding: 40px;
+}
+
+.agency-not-found h2 {
+  color: #1565c0;
+}
+
+.agency-not-found p {
+  color: #777;
+}
+
+.agency-not-found button {
+  margin-top: 15px;
+
+  padding: 11px 20px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #1565c0;
+
+  color: white;
+
+  cursor: pointer;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 900px) {
+
+  .services-grid {
+    grid-template-columns:
+      repeat(3, 1fr);
+  }
+
+  .why-agency-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 650px) {
+
+  .agency-details-hero {
+    padding: 20px;
+  }
+
+  .agency-hero-content {
+    align-items: flex-start;
+  }
+
+  .agency-logo-placeholder {
+    width: 65px;
+    height: 65px;
+
+    font-size: 28px;
+  }
+
+  .agency-hero-info h1 {
+    font-size: 23px;
+  }
+
+  .agency-about-section {
+    grid-template-columns: 1fr;
+
+    padding: 25px 20px;
+  }
+
+  .agency-quick-info {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .agency-services,
+  .agency-packages,
+  .why-agency-section {
+    padding: 25px 20px;
+  }
+
+  .services-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .packages-heading {
+    align-items: flex-start;
+
+    gap: 15px;
+  }
+
+  .agency-package-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .why-agency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .agency-contact {
+    margin: 20px;
+
+    padding: 25px 18px;
+  }
+
+}

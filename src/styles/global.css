@@ -1,0 +1,51 @@
+@import "./variables.css";
+
+/* Remove default spacing */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Smooth scrolling */
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Body */
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--background-color);
+    color: var(--black);
+}
+
+/* Links */
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Lists */
+
+ul {
+    list-style: none;
+}
+
+/* Buttons */
+
+button {
+    cursor: pointer;
+    border: none;
+    outline: none;
+}
+
+/* Images */
+
+img {
+    width: 100%;
+    display: block;
+}

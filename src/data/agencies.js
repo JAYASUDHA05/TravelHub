@@ -1,0 +1,11 @@
+const agencies = [
+  { id: 1, name: "GT Holidays", city: "Chennai", rating: 4.8, description: "Travel company offering domestic and international holiday packages, including customized tours.", services: ["Domestic Tours", "International Tours", "Hotel Booking", "Customized Packages"], support: "24/7", website: "https://www.gtholidays.in" },
+  { id: 2, name: "Vetri Tours N Travels", city: "Chennai", rating: 4.7, description: "Travel agency offering holiday packages, family tours, honeymoon trips and customized travel services.", services: ["Domestic Tours", "Family Tours", "Honeymoon Packages", "Customized Tours"], support: "Customer Support", website: "https://www.vetritoursntravels.com" },
+  { id: 3, name: "Vaigai Wings", city: "Chennai", rating: 4.6, description: "Travel service provider offering tour planning, hotel arrangements and domestic and international travel assistance.", services: ["Domestic Tours", "International Tours", "Hotel Booking", "Travel Assistance"], support: "Customer Support", website: "https://www.vaigai.com" },
+  { id: 4, name: "Aspire Holidays", city: "Chennai", rating: 4.7, description: "Holiday travel company offering customized travel experiences and tour packages.", services: ["Domestic Tours", "International Tours", "Holiday Packages", "Customized Tours"], support: "Customer Support", website: "https://aspireholidays.in" },
+  { id: 5, name: "Tamizhan Trails", city: "Chennai", rating: 4.9, description: "Tour operator offering tailor-made holidays, family tours, corporate travel and destination packages.", services: ["Tamil Nadu Tours", "South India Tours", "Family Tours", "Customized Tours"], support: "24/7", website: "https://tamizhantrails.com" },
+  { id: 6, name: "Southern Trails Holidays", city: "Chennai", rating: 4.7, description: "Demo travel agency offering curated domestic holiday packages, family trips and sightseeing experiences.", services: ["Domestic Tours", "Family Tours", "Sightseeing", "Customized Packages"], support: "Customer Support", website: "#" },
+  { id: 7, name: "WanderNest Travels", city: "Chennai", rating: 4.8, description: "Demo travel agency focused on flexible holiday packages, nature trips and comfortable group travel.", services: ["Nature Tours", "Group Tours", "Hotel Booking", "Customized Trips"], support: "24/7", website: "#" },
+];
+
+export default agencies;

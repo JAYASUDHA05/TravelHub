@@ -1,0 +1,147 @@
+.hero-section {
+  width: 100%;
+  min-height: calc(100vh - 72px);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px 35px;
+  box-sizing: border-box;
+}
+
+.hero-overlay {
+  width: min(88%, 1000px);
+  min-height: 78%;
+  box-sizing: border-box;
+
+  background: rgba(15, 23, 42, 0.52);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  color: #ffffff;
+  text-align: center;
+
+  padding: 45px 35px;
+}
+
+.hero-overlay h1 {
+  max-width: 850px;
+  margin: 0 0 24px;
+  font-size: clamp(42px, 5.2vw, 58px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.hero-overlay p {
+  max-width: 760px;
+  margin: 0 0 36px;
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.hero-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.hero-buttons button {
+  min-width: 180px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+
+  background: #1565c0;
+  color: #ffffff;
+
+  font-size: 16px;
+  font-weight: 500;
+
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-buttons button:hover {
+  background: #0d47a1;
+  transform: translateY(-2px);
+}
+
+.hero-buttons .secondary-btn {
+  background: #1565c0;
+  color: #ffffff;
+}
+
+.hero-buttons .secondary-btn:hover {
+  background: #0d47a1;
+}
+
+@media (max-width: 800px) {
+  .hero-section {
+    min-height: calc(100vh - 65px);
+    padding: 20px;
+  }
+
+  .hero-overlay {
+    width: 94%;
+    min-height: 75%;
+    padding: 35px 22px;
+  }
+
+  .hero-overlay h1 {
+    font-size: clamp(36px, 9vw, 48px);
+  }
+
+  .hero-overlay p {
+    font-size: 16px;
+  }
+
+  .hero-buttons {
+    gap: 12px;
+  }
+
+  .hero-buttons button {
+    min-width: 165px;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-section {
+    padding: 15px;
+  }
+
+  .hero-overlay {
+    width: 100%;
+    min-height: 72%;
+    padding: 30px 18px;
+  }
+
+  .hero-overlay h1 {
+    font-size: 34px;
+  }
+
+  .hero-overlay p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .hero-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero-buttons button {
+    width: 100%;
+    max-width: 260px;
+  }
+}

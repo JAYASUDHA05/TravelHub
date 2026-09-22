@@ -1,0 +1,18 @@
+.search-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.search-container input {
+  width: 350px;
+  padding: 12px 18px;
+  font-size: 16px;
+  border: 2px solid #1565c0;
+  border-radius: 8px;
+  outline: none;
+}
+
+.search-container input:focus {
+  border-color: #0d47a1;
+}
