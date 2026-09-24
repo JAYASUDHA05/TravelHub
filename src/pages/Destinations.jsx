@@ -1,11 +1,36 @@
 import "./Destinations.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
 import DestinationCard from "../components/DestinationCard/DestinationCard";
-import destinations from "../data/destinations";
 
 function Destinations({ favorites = [], onToggleFavorite = () => {} }) {
   const [search, setSearch] = useState("");
+  const [destinations, setDestinations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchDestinations() {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/destinations"
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to fetch destinations.");
+        }
+
+        setDestinations(data.destinations);
+      } catch (error) {
+        console.error("Destination fetch error:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchDestinations();
+  }, []);
 
   const filteredDestinations = destinations.filter((destination) =>
     destination.name.toLowerCase().includes(search.trim().toLowerCase())
@@ -24,12 +49,14 @@ function Destinations({ favorites = [], onToggleFavorite = () => {} }) {
 
       <div className="destinations-search">
         <Search size={18} />
+
         <input
           type="text"
           placeholder="Search destinations..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+
         {search && (
           <button
             type="button"
@@ -43,13 +70,19 @@ function Destinations({ favorites = [], onToggleFavorite = () => {} }) {
 
       <div className="destinations-results">
         <h2>Popular Destinations</h2>
+
         <span>
           {filteredDestinations.length} destination
           {filteredDestinations.length !== 1 ? "s" : ""}
         </span>
       </div>
 
-      {filteredDestinations.length > 0 ? (
+      {loading ? (
+        <div className="destination-empty">
+          <h3>Loading destinations...</h3>
+          <p>Please wait while we load the destinations.</p>
+        </div>
+      ) : filteredDestinations.length > 0 ? (
         <div className="destination-grid">
           {filteredDestinations.map((destination) => (
             <DestinationCard
@@ -66,6 +99,7 @@ function Destinations({ favorites = [], onToggleFavorite = () => {} }) {
         <div className="destination-empty">
           <h3>No destinations found</h3>
           <p>Try searching for another destination.</p>
+
           <button type="button" onClick={() => setSearch("")}>
             Clear Search
           </button>

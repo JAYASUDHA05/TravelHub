@@ -28,7 +28,7 @@ function Login() {
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!login.email || !login.password) {
@@ -36,26 +36,43 @@ function Login() {
       return;
     }
 
-    const savedUser = JSON.parse(localStorage.getItem("user"));
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: login.email,
+            password: login.password,
+          }),
+        }
+      );
 
-    if (!savedUser) {
-      alert("No account found. Please create an account first.");
-      return;
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Invalid email or password.");
+        return;
+      }
+
+      // Store login status
+      localStorage.setItem("loggedIn", "true");
+
+      // Store logged-in user information
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Go to Home
+      navigate("/");
+    } catch (error) {
+      console.error("Login error:", error);
+
+      alert(
+        "Unable to connect to the server. Please make sure the TravelHub backend is running."
+      );
     }
-
-    if (
-      savedUser.email.toLowerCase() !== login.email.toLowerCase() ||
-      savedUser.password !== login.password
-    ) {
-      alert("Invalid email or password.");
-      return;
-    }
-
-    // Login successful
-    localStorage.setItem("loggedIn", "true");
-
-    // Directly go to Home without showing a success popup
-    navigate("/");
   }
 
   return (

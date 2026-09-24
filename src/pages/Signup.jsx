@@ -24,7 +24,7 @@ function Signup() {
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (
@@ -48,33 +48,51 @@ function Signup() {
       return;
     }
 
-    const existingUser = JSON.parse(localStorage.getItem("user"));
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/auth/signup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: signup.name,
+            email: signup.email,
+            phone: signup.phone,
+            password: signup.password,
+          }),
+        }
+      );
 
-    if (
-      existingUser &&
-      existingUser.email.toLowerCase() === signup.email.toLowerCase()
-    ) {
-      alert("An account with this email already exists.");
-      return;
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Signup failed.");
+        return;
+      }
+
+      alert("Account created successfully!");
+
+      setSignup({
+        name: "",
+        email: "",
+        phone: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      navigate("/login");
+    } catch (error) {
+      console.error("Signup error:", error);
+      alert(
+        "Unable to connect to the server. Please make sure the TravelHub backend is running."
+      );
     }
-
-    const newUser = {
-      name: signup.name,
-      email: signup.email,
-      phone: signup.phone,
-      password: signup.password,
-    };
-
-    localStorage.setItem("user", JSON.stringify(newUser));
-
-    alert("Account created successfully!");
-
-    navigate("/login");
   }
 
   return (
     <div className="signup-page">
-
       <div className="signup-card">
 
         <div className="signup-header">
@@ -206,7 +224,6 @@ function Signup() {
         </div>
 
       </div>
-
     </div>
   );
 }

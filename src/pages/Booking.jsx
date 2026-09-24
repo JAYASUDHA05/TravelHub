@@ -1,11 +1,17 @@
 import "./Booking.css";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { CalendarDays, CheckCircle2, MapPin, Users } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  MapPin,
+  Users,
+} from "lucide-react";
 
 function Booking() {
   const location = useLocation();
   const navigate = useNavigate();
+
   const selectedPackage = location.state?.package;
 
   const [booking, setBooking] = useState({
@@ -16,6 +22,8 @@ function Booking() {
     date: "",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+
   function handleChange(event) {
     setBooking((current) => ({
       ...current,
@@ -23,7 +31,7 @@ function Booking() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (
@@ -41,28 +49,67 @@ function Booking() {
       return;
     }
 
-    const newBooking = {
-      id: Date.now(),
-      package: selectedPackage,
-      ...booking,
-      travelers: Number(booking.travelers),
-      createdAt: new Date().toISOString(),
-    };
-
-    let existingBookings = [];
-    try {
-      existingBookings = JSON.parse(localStorage.getItem("bookings")) || [];
-    } catch {
-      existingBookings = [];
+    if (!selectedPackage?.id) {
+      alert("Package information is missing.");
+      return;
     }
 
-    localStorage.setItem(
-      "bookings",
-      JSON.stringify([...existingBookings, newBooking])
-    );
+    /*
+      Temporary user ID for testing.
 
-    alert("Booking saved successfully!");
-    navigate("/mybookings");
+      This will later come from the logged-in user.
+      We already created Test User with ID 1.
+    */
+    const userId = 1;
+
+    const travelers = Number(booking.travelers);
+
+    const totalAmount =
+      Number(selectedPackage.price) * travelers;
+
+    try {
+      setSubmitting(true);
+
+      const response = await fetch(
+        "http://localhost:5000/api/bookings",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            user_id: userId,
+            package_id: selectedPackage.id,
+            travel_date: booking.date,
+            travelers,
+            total_amount: totalAmount,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Booking failed."
+        );
+      }
+
+      alert(
+        `Booking confirmed successfully! Booking ID: ${data.bookingId}`
+      );
+
+      navigate("/mybookings");
+    } catch (error) {
+      console.error("Booking error:", error);
+
+      alert(
+        error.message ||
+          "Unable to create booking. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (!selectedPackage) {
@@ -70,8 +117,16 @@ function Booking() {
       <div className="booking-page">
         <div className="booking-empty">
           <h1>Book Your Tour</h1>
-          <p>Select a package from the Packages page before booking.</p>
-          <button type="button" onClick={() => navigate("/packages")}>
+
+          <p>
+            Select a package from the Packages page before
+            booking.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate("/packages")}
+          >
             Browse Packages
           </button>
         </div>
@@ -79,43 +134,76 @@ function Booking() {
     );
   }
 
+  const totalAmount =
+    Number(selectedPackage.price) *
+    Number(booking.travelers || 1);
+
   return (
     <div className="booking-page">
       <div className="booking-header">
         <span>BOOK YOUR TRIP</span>
+
         <h1>Complete Your Booking</h1>
-        <p>Enter your details and preferred travel date.</p>
+
+        <p>
+          Enter your details and preferred travel date.
+        </p>
       </div>
 
       <div className="booking-container">
         <div className="selected-package">
-          <div className="booking-package-label">SELECTED PACKAGE</div>
+          <div className="booking-package-label">
+            SELECTED PACKAGE
+          </div>
+
           <h2>{selectedPackage.title}</h2>
-          <p className="booking-agency">{selectedPackage.agency}</p>
+
+          <p className="booking-agency">
+            {selectedPackage.agency}
+          </p>
 
           <div className="booking-summary-row">
             <MapPin size={16} />
-            <span>{selectedPackage.destination}</span>
+
+            <span>
+              {selectedPackage.destination}
+            </span>
           </div>
 
           <div className="booking-summary-row">
             <CalendarDays size={16} />
-            <span>{selectedPackage.duration}</span>
+
+            <span>
+              {selectedPackage.duration}
+            </span>
           </div>
 
           <div className="booking-summary-row">
             <Users size={16} />
-            <span>{selectedPackage.transport}</span>
+
+            <span>
+              {selectedPackage.transport}
+            </span>
           </div>
 
           <div className="booking-price">
             <span>Package price</span>
-            <strong>₹{selectedPackage.price.toLocaleString()}</strong>
+
+            <strong>
+              ₹
+              {Number(
+                selectedPackage.price
+              ).toLocaleString()}
+            </strong>
           </div>
 
           <div className="booking-note">
             <CheckCircle2 size={17} />
-            <span>Your booking is saved locally in this demo project.</span>
+
+            <span>
+              Your booking will be securely saved in
+              the TravelHub database.
+            </span>
           </div>
         </div>
 
@@ -124,6 +212,7 @@ function Booking() {
 
           <form onSubmit={handleSubmit}>
             <label>Full Name</label>
+
             <input
               type="text"
               name="name"
@@ -133,6 +222,7 @@ function Booking() {
             />
 
             <label>Email Address</label>
+
             <input
               type="email"
               name="email"
@@ -142,6 +232,7 @@ function Booking() {
             />
 
             <label>Phone Number</label>
+
             <input
               type="tel"
               name="phone"
@@ -151,6 +242,7 @@ function Booking() {
             />
 
             <label>Number of Travelers</label>
+
             <input
               type="number"
               name="travelers"
@@ -160,15 +252,33 @@ function Booking() {
             />
 
             <label>Travel Date</label>
+
             <input
               type="date"
               name="date"
-              min={new Date().toISOString().split("T")[0]}
+              min={new Date()
+                .toISOString()
+                .split("T")[0]}
               value={booking.date}
               onChange={handleChange}
             />
 
-            <button type="submit">Confirm Booking</button>
+            <div className="booking-total">
+              <span>Total Amount</span>
+
+              <strong>
+                ₹{totalAmount.toLocaleString()}
+              </strong>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+            >
+              {submitting
+                ? "Confirming..."
+                : "Confirm Booking"}
+            </button>
           </form>
         </div>
       </div>
