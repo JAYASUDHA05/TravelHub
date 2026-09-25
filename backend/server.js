@@ -6,6 +6,7 @@ const destinationRoutes = require("./routes/destinationRoutes");
 const agencyRoutes = require("./routes/agencyRoutes");
 const packageRoutes = require("./routes/packageRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
+const favoriteRoutes = require("./routes/favoriteRoutes");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/agencies", agencyRoutes);
 app.use("/api/packages", packageRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/favorites", favoriteRoutes);
 // Test backend
 app.get("/", (req, res) => {
   res.json({

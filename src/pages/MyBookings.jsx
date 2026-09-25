@@ -1,115 +1,366 @@
 import "./MyBookings.css";
 import { useEffect, useState } from "react";
-import { CalendarDays, MapPin, Users, Trash2 } from "lucide-react";
-
-function getBookings() {
-  try {
-    return JSON.parse(localStorage.getItem("bookings")) || [];
-  } catch {
-    return [];
-  }
-}
+import {
+  CalendarDays,
+  MapPin,
+  Users,
+  Trash2,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function MyBookings() {
-  const [bookings, setBookings] = useState(getBookings);
+  const navigate = useNavigate();
+
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
-    setBookings(getBookings());
+    loadBookings();
   }, []);
 
-  function deleteBooking(id, index) {
-    const shouldDelete = window.confirm(
+  // ==========================================
+  // Load bookings from MySQL
+  // ==========================================
+  async function loadBookings() {
+    try {
+      const userData = localStorage.getItem("user");
+
+      if (!userData) {
+        setLoading(false);
+        return;
+      }
+
+      let user;
+
+      try {
+        user = JSON.parse(userData);
+      } catch {
+        localStorage.removeItem("user");
+        localStorage.removeItem("loggedIn");
+        setLoading(false);
+        return;
+      }
+
+      if (!user?.id) {
+        setLoading(false);
+        return;
+      }
+
+      const response = await fetch(
+        `http://localhost:5000/api/bookings/user/${user.id}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            "Unable to fetch bookings."
+        );
+      }
+
+      setBookings(data.bookings || []);
+    } catch (error) {
+      console.error(
+        "My Bookings error:",
+        error
+      );
+
+      alert(
+        error.message ||
+          "Unable to load bookings. Please make sure the backend is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ==========================================
+  // Cancel booking
+  // ==========================================
+  async function cancelBooking(id) {
+    const confirmed = window.confirm(
       "Are you sure you want to cancel this booking?"
     );
 
-    if (!shouldDelete) return;
+    if (!confirmed) {
+      return;
+    }
 
-    const updatedBookings = id
-      ? bookings.filter((booking) => booking.id !== id)
-      : bookings.filter((_, bookingIndex) => bookingIndex !== index);
+    try {
+      setCancellingId(id);
 
-    setBookings(updatedBookings);
-    localStorage.setItem("bookings", JSON.stringify(updatedBookings));
+      const response = await fetch(
+        `http://localhost:5000/api/bookings/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            "Unable to cancel booking."
+        );
+      }
+
+      // Remove the cancelled booking from the UI
+      setBookings((currentBookings) =>
+        currentBookings.filter(
+          (booking) => booking.id !== id
+        )
+      );
+
+      alert("Booking cancelled successfully!");
+    } catch (error) {
+      console.error(
+        "Cancel booking error:",
+        error
+      );
+
+      alert(
+        error.message ||
+          "Unable to cancel booking. Please try again."
+      );
+    } finally {
+      setCancellingId(null);
+    }
   }
 
+  // ==========================================
+  // Check login
+  // ==========================================
+  const userData = localStorage.getItem("user");
+
+  if (!userData) {
+    return (
+      <div className="my-bookings">
+        <div className="bookings-empty">
+          <h2>Please Login</h2>
+
+          <p>
+            Login to view your bookings.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+          >
+            Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // Page
+  // ==========================================
   return (
     <div className="my-bookings">
+
+      {/* ======================================
+          Header
+      ======================================= */}
       <div className="my-bookings-header">
+
         <span>TRAVEL PLANS</span>
+
         <h1>My Bookings</h1>
-        <p>View and manage the trips you have saved through TravelHub.</p>
+
+        <p>
+          View and manage the trips you have
+          booked through TravelHub.
+        </p>
+
       </div>
 
-      {bookings.length === 0 ? (
+      {/* ======================================
+          Loading
+      ======================================= */}
+      {loading ? (
         <div className="bookings-empty">
+
+          <h2>Loading bookings...</h2>
+
+          <p>
+            Please wait while we load your
+            bookings.
+          </p>
+
+        </div>
+      ) : bookings.length === 0 ? (
+
+        /* ====================================
+           Empty
+        ===================================== */
+        <div className="bookings-empty">
+
           <h2>No bookings found</h2>
-          <p>Your confirmed trips will appear here.</p>
+
+          <p>
+            Your confirmed trips will appear
+            here.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate("/packages")}
+          >
+            Browse Packages
+          </button>
+
         </div>
       ) : (
+
+        /* ====================================
+           Booking List
+        ===================================== */
         <div className="bookings-list">
-          {bookings.map((booking, index) => {
-            const tourPackage = booking.package;
 
-            return (
-              <article className="booking-card" key={booking.id || index}>
-                <div className="booking-card-main">
-                  <div>
-                    <span className="booking-status">CONFIRMED</span>
-                    <h2>{tourPackage?.title || "Travel Package"}</h2>
-                    <p className="booking-agency">
-                      {tourPackage?.agency || "Travel Agency"}
-                    </p>
-                  </div>
+          {bookings.map((booking) => (
 
-                  <strong className="booking-card-price">
-                    ₹{tourPackage?.price?.toLocaleString?.() || tourPackage?.price || "-"}
-                  </strong>
-                </div>
+            <article
+              className="booking-card"
+              key={booking.id}
+            >
 
-                <div className="booking-card-details">
-                  <div>
-                    <CalendarDays size={16} />
-                    <span>
-                      <small>Travel Date</small>
-                      {booking.date}
-                    </span>
-                  </div>
+              {/* ==============================
+                  Main booking information
+              =============================== */}
+              <div className="booking-card-main">
 
-                  <div>
-                    <Users size={16} />
-                    <span>
-                      <small>Travelers</small>
-                      {booking.travelers}
-                    </span>
-                  </div>
+                <div>
 
-                  <div>
-                    <MapPin size={16} />
-                    <span>
-                      <small>Destination</small>
-                      {tourPackage?.destination || "-"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="booking-card-footer">
-                  <span>
-                    Booked by {booking.name} · {booking.email}
+                  <span className="booking-status">
+                    {booking.status || "Confirmed"}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => deleteBooking(booking.id, index)}
-                  >
-                    <Trash2 size={15} />
-                    Cancel Booking
-                  </button>
+                  <h2>
+                    {booking.title ||
+                      "Travel Package"}
+                  </h2>
+
+                  <p className="booking-agency">
+                    {booking.agency ||
+                      "Travel Agency"}
+                  </p>
+
                 </div>
-              </article>
-            );
-          })}
+
+                <strong className="booking-card-price">
+                  ₹
+                  {Number(
+                    booking.total_amount
+                  ).toLocaleString("en-IN")}
+                </strong>
+
+              </div>
+
+              {/* ==============================
+                  Booking details
+              =============================== */}
+              <div className="booking-card-details">
+
+                {/* Travel date */}
+                <div>
+
+                  <CalendarDays size={16} />
+
+                  <span>
+
+                    <small>
+                      Travel Date
+                    </small>
+
+                    {booking.travel_date
+                      ? new Date(
+                          `${booking.travel_date}T00:00:00`
+                        ).toLocaleDateString(
+                          "en-IN"
+                        )
+                      : "Not available"}
+
+                  </span>
+
+                </div>
+
+                {/* Travelers */}
+                <div>
+
+                  <Users size={16} />
+
+                  <span>
+
+                    <small>
+                      Travelers
+                    </small>
+
+                    {booking.travelers}
+
+                  </span>
+
+                </div>
+
+                {/* Destination */}
+                <div>
+
+                  <MapPin size={16} />
+
+                  <span>
+
+                    <small>
+                      Destination
+                    </small>
+
+                    {booking.destination ||
+                      "Not available"}
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              {/* ==============================
+                  Footer
+              =============================== */}
+              <div className="booking-card-footer">
+
+                <span>
+                  Booking #
+                  {booking.id}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    cancelBooking(booking.id)
+                  }
+                  disabled={
+                    cancellingId === booking.id
+                  }
+                >
+                  <Trash2 size={15} />
+
+                  {cancellingId === booking.id
+                    ? "Cancelling..."
+                    : "Cancel Booking"}
+                </button>
+
+              </div>
+
+            </article>
+
+          ))}
+
         </div>
+
       )}
+
     </div>
   );
 }

@@ -1,330 +1,291 @@
 import "./ForgotPassword.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
 function ForgotPassword() {
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(1);
+  const [form, setForm] = useState({
+    email: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [generatedOtp, setGeneratedOtp] = useState("");
+  const [showPassword, setShowPassword] =
+    useState(false);
 
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
 
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  function handleChange(event) {
+    const { name, value } = event.target;
 
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setTimeLeft((currentTime) => currentTime - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeft]);
-
-  function generateOtp() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   }
 
-  function sendOtp(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-    if (!email) {
-      alert("Please enter your email address.");
+    const email = form.email.trim();
+
+    if (
+      !email ||
+      !form.newPassword ||
+      !form.confirmPassword
+    ) {
+      alert("Please fill in all fields.");
       return;
     }
 
-    const savedUser = JSON.parse(localStorage.getItem("user"));
-
-    if (!savedUser) {
-      alert("No account found. Please create an account first.");
+    if (form.newPassword.length < 6) {
+      alert(
+        "Password must contain at least 6 characters."
+      );
       return;
     }
 
-    if (savedUser.email.toLowerCase() !== email.toLowerCase()) {
-      alert("Email address not found.");
-      return;
-    }
-
-    const newOtp = generateOtp();
-
-    setGeneratedOtp(newOtp);
-    setOtp("");
-    setTimeLeft(60);
-    setStep(2);
-  }
-
-  function verifyOtp(e) {
-    e.preventDefault();
-
-    if (!otp) {
-      alert("Please enter the OTP.");
-      return;
-    }
-
-    if (timeLeft <= 0) {
-      alert("OTP has expired. Please request a new OTP.");
-      return;
-    }
-
-    if (otp !== generatedOtp) {
-      alert("Invalid OTP. Please try again.");
-      return;
-    }
-
-    setStep(3);
-  }
-
-  function changePassword(e) {
-    e.preventDefault();
-
-    if (!newPassword || !confirmPassword) {
-      alert("Please fill all the fields.");
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      alert("Password must be at least 6 characters.");
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
+    if (
+      form.newPassword !== form.confirmPassword
+    ) {
       alert("Passwords do not match.");
       return;
     }
 
-    const savedUser = JSON.parse(localStorage.getItem("user"));
+    try {
+      setLoading(true);
 
-    if (!savedUser) {
-      alert("Account not found.");
-      return;
+      const response = await fetch(
+        "http://localhost:5000/api/auth/reset-password",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            newPassword: form.newPassword,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            "Unable to reset password."
+        );
+      }
+
+      alert(
+        "Password updated successfully! Please login with your new password."
+      );
+
+      navigate("/login");
+    } catch (error) {
+      console.error(
+        "Reset password error:",
+        error
+      );
+
+      alert(
+        error.message ||
+          "Unable to reset password. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    const updatedUser = {
-      ...savedUser,
-      password: newPassword,
-    };
-
-    localStorage.setItem("user", JSON.stringify(updatedUser));
-
-    alert("Password changed successfully!");
-
-    navigate("/login");
   }
 
   return (
     <div className="forgot-password-page">
-      <div className="forgot-password-card">
 
-        {step === 1 && (
-          <>
-            <div className="forgot-password-header">
-              <h1>Forgot Password?</h1>
+      <div className="forgot-password-container">
 
-              <p>
-                Enter your registered email address to
-                change your password.
-              </p>
+        <div className="forgot-password-header">
+
+          <div className="forgot-password-icon">
+            <LockKeyhole size={28} />
+          </div>
+
+          <h1>Reset Your Password</h1>
+
+          <p>
+            Enter your registered email and
+            create a new password for your
+            TravelHub account.
+          </p>
+
+        </div>
+
+        <form
+          className="forgot-password-form"
+          onSubmit={handleSubmit}
+        >
+
+          {/* Email */}
+          <div className="forgot-password-field">
+
+            <label htmlFor="email">
+              Email Address
+            </label>
+
+            <div className="forgot-password-input">
+
+              <Mail size={18} />
+
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter your registered email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+              />
+
             </div>
 
-            <form onSubmit={sendOtp}>
-              <div className="forgot-password-field">
-                <label>Email Address</label>
+          </div>
 
-                <input
-                  type="email"
-                  placeholder="Enter your registered email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
+          {/* New Password */}
+          <div className="forgot-password-field">
+
+            <label htmlFor="newPassword">
+              New Password
+            </label>
+
+            <div className="forgot-password-input">
+
+              <LockKeyhole size={18} />
+
+              <input
+                id="newPassword"
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
+                name="newPassword"
+                placeholder="Enter new password"
+                value={form.newPassword}
+                onChange={handleChange}
+                autoComplete="new-password"
+              />
 
               <button
-                type="submit"
-                className="forgot-password-button"
+                type="button"
+                className="forgot-password-toggle"
+                onClick={() =>
+                  setShowPassword(
+                    (current) => !current
+                  )
+                }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
               >
-                Send OTP
+                {showPassword ? (
+                  <EyeOff size={17} />
+                ) : (
+                  <Eye size={17} />
+                )}
               </button>
-            </form>
 
-            <div className="back-to-login">
-              <Link to="/login">
-                ← Back to Login
-              </Link>
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <div className="forgot-password-header">
-              <h1>Verify OTP</h1>
-
-              <p>
-                OTP sent successfully to your registered
-                email.
-              </p>
             </div>
 
-            <div className="demo-otp">
-              <span>Demo OTP</span>
-              <strong>{generatedOtp}</strong>
-            </div>
+            <small>
+              Password must contain at least
+              6 characters.
+            </small>
 
-            <p className="demo-message">
-              This OTP is displayed for testing because
-              TravelHub is currently frontend-only.
-            </p>
+          </div>
 
-            <form onSubmit={verifyOtp}>
-              <div className="forgot-password-field">
-                <label>Enter OTP</label>
+          {/* Confirm Password */}
+          <div className="forgot-password-field">
 
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength="6"
-                  placeholder="Enter 6-digit OTP"
-                  value={otp}
-                  onChange={(e) =>
-                    setOtp(e.target.value.replace(/\D/g, ""))
-                  }
-                />
-              </div>
+            <label htmlFor="confirmPassword">
+              Confirm New Password
+            </label>
 
-              {timeLeft > 0 ? (
-                <p className="otp-timer">
-                  OTP expires in{" "}
-                  <strong>{timeLeft}s</strong>
-                </p>
-              ) : (
-                <p className="otp-expired">
-                  OTP has expired.
-                </p>
-              )}
+            <div className="forgot-password-input">
+
+              <LockKeyhole size={18} />
+
+              <input
+                id="confirmPassword"
+                type={
+                  showConfirmPassword
+                    ? "text"
+                    : "password"
+                }
+                name="confirmPassword"
+                placeholder="Confirm new password"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                autoComplete="new-password"
+              />
 
               <button
-                type="submit"
-                className="forgot-password-button"
+                type="button"
+                className="forgot-password-toggle"
+                onClick={() =>
+                  setShowConfirmPassword(
+                    (current) => !current
+                  )
+                }
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
               >
-                Verify OTP
+                {showConfirmPassword ? (
+                  <EyeOff size={17} />
+                ) : (
+                  <Eye size={17} />
+                )}
               </button>
-            </form>
 
-            <div className="resend-otp">
-              {timeLeft <= 0 ? (
-                <button
-                  type="button"
-                  onClick={sendOtp}
-                >
-                  Resend OTP
-                </button>
-              ) : (
-                <span>
-                  Resend OTP available after expiry
-                </span>
-              )}
-            </div>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <div className="forgot-password-header">
-              <h1>Change Password</h1>
-
-              <p>
-                Create a new password for your
-                TravelHub account.
-              </p>
             </div>
 
-            <form onSubmit={changePassword}>
-              <div className="forgot-password-field">
-                <label>New Password</label>
+          </div>
 
-                <div className="forgot-password-input">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) =>
-                      setNewPassword(e.target.value)
-                    }
-                  />
+          <button
+            type="submit"
+            className="forgot-password-submit"
+            disabled={loading}
+          >
+            {loading
+              ? "Updating Password..."
+              : "Update Password"}
+          </button>
 
-                  <button
-                    type="button"
-                    className="forgot-password-icon"
-                    onClick={() =>
-                      setShowPassword(!showPassword)
-                    }
-                  >
-                    {showPassword ? (
-                      <EyeOff size={19} />
-                    ) : (
-                      <Eye size={19} />
-                    )}
-                  </button>
-                </div>
-              </div>
+        </form>
 
-              <div className="forgot-password-field">
-                <label>Confirm New Password</label>
+        <div className="forgot-password-login">
 
-                <div className="forgot-password-input">
-                  <input
-                    type={
-                      showConfirmPassword
-                        ? "text"
-                        : "password"
-                    }
-                    placeholder="Confirm new password"
-                    value={confirmPassword}
-                    onChange={(e) =>
-                      setConfirmPassword(e.target.value)
-                    }
-                  />
+          <Link to="/login">
+            ← Back to Login
+          </Link>
 
-                  <button
-                    type="button"
-                    className="forgot-password-icon"
-                    onClick={() =>
-                      setShowConfirmPassword(
-                        !showConfirmPassword
-                      )
-                    }
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={19} />
-                    ) : (
-                      <Eye size={19} />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="forgot-password-button"
-              >
-                Change Password
-              </button>
-            </form>
-          </>
-        )}
+        </div>
 
       </div>
+
     </div>
   );
 }

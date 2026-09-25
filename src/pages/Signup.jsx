@@ -1,12 +1,19 @@
 import "./Signup.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  User,
+  Mail,
+  Phone,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
 function Signup() {
   const navigate = useNavigate();
 
-  const [signup, setSignup] = useState({
+  const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
@@ -15,40 +22,50 @@ function Signup() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  function handleChange(e) {
-    setSignup({
-      ...signup,
-      [e.target.name]: e.target.value,
-    });
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+
+    if (!name || !email || !form.password) {
+      alert(
+        "Please fill in all required fields."
+      );
+      return;
+    }
+
+    if (form.password.length < 6) {
+      alert(
+        "Password must contain at least 6 characters."
+      );
+      return;
+    }
 
     if (
-      !signup.name ||
-      !signup.email ||
-      !signup.phone ||
-      !signup.password ||
-      !signup.confirmPassword
+      form.password !== form.confirmPassword
     ) {
-      alert("Please fill all the fields.");
-      return;
-    }
-
-    if (signup.password.length < 6) {
-      alert("Password must be at least 6 characters.");
-      return;
-    }
-
-    if (signup.password !== signup.confirmPassword) {
       alert("Passwords do not match.");
       return;
     }
 
     try {
+      setLoading(true);
+
       const response = await fetch(
         "http://localhost:5000/api/auth/signup",
         {
@@ -57,10 +74,10 @@ function Signup() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            name: signup.name,
-            email: signup.email,
-            phone: signup.phone,
-            password: signup.password,
+            name,
+            email,
+            password: form.password,
+            phone: phone || null,
           }),
         }
       );
@@ -68,128 +85,216 @@ function Signup() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.message || "Signup failed.");
-        return;
+        throw new Error(
+          data.message || "Signup failed."
+        );
       }
 
-      alert("Account created successfully!");
-
-      setSignup({
-        name: "",
-        email: "",
-        phone: "",
-        password: "",
-        confirmPassword: "",
-      });
+      alert(
+        "Account created successfully! Please login."
+      );
 
       navigate("/login");
     } catch (error) {
       console.error("Signup error:", error);
+
       alert(
-        "Unable to connect to the server. Please make sure the TravelHub backend is running."
+        error.message ||
+          "Unable to create your account. Please try again."
       );
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <div className="signup-page">
-      <div className="signup-card">
 
+      <div className="signup-container">
+
+        {/* Header */}
         <div className="signup-header">
-          <h1>Create Account</h1>
+
+          <h1>Create Your Account</h1>
 
           <p>
-            Join TravelHub and start planning your next journey.
+            Join TravelHub and start planning
+            your next journey.
           </p>
+
         </div>
 
-        <form onSubmit={handleSubmit}>
+        {/* Form */}
+        <form
+          className="signup-form"
+          onSubmit={handleSubmit}
+        >
 
+          {/* Name */}
           <div className="signup-field">
-            <label>Full Name</label>
 
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your full name"
-              value={signup.name}
-              onChange={handleChange}
-            />
-          </div>
+            <label htmlFor="name">
+              Full Name
+            </label>
 
-          <div className="signup-field">
-            <label>Email Address</label>
+            <div className="signup-input-wrapper">
 
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={signup.email}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="signup-field">
-            <label>Phone Number</label>
-
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Enter your phone number"
-              value={signup.phone}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="signup-field">
-            <label>Password</label>
-
-            <div className="signup-password">
+              <User size={18} />
 
               <input
-                type={showPassword ? "text" : "password"}
+                id="name"
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                value={form.name}
+                onChange={handleChange}
+                autoComplete="name"
+              />
+
+            </div>
+
+          </div>
+
+          {/* Email */}
+          <div className="signup-field">
+
+            <label htmlFor="email">
+              Email Address
+            </label>
+
+            <div className="signup-input-wrapper">
+
+              <Mail size={18} />
+
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+              />
+
+            </div>
+
+          </div>
+
+          {/* Phone */}
+          <div className="signup-field">
+
+            <label htmlFor="phone">
+              Phone Number
+              <span className="signup-optional">
+                Optional
+              </span>
+            </label>
+
+            <div className="signup-input-wrapper">
+
+              <Phone size={18} />
+
+              <input
+                id="phone"
+                type="tel"
+                name="phone"
+                placeholder="Enter your phone number"
+                value={form.phone}
+                onChange={handleChange}
+                autoComplete="tel"
+              />
+
+            </div>
+
+          </div>
+
+          {/* Password */}
+          <div className="signup-field">
+
+            <label htmlFor="password">
+              Password
+            </label>
+
+            <div className="signup-input-wrapper">
+
+              <LockKeyhole size={18} />
+
+              <input
+                id="password"
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
                 name="password"
                 placeholder="Create a password"
-                value={signup.password}
+                value={form.password}
                 onChange={handleChange}
+                autoComplete="new-password"
               />
 
               <button
                 type="button"
-                className="signup-password-icon"
-                onClick={() => setShowPassword(!showPassword)}
+                className="signup-password-toggle"
+                onClick={() =>
+                  setShowPassword(
+                    (current) => !current
+                  )
+                }
                 aria-label={
-                  showPassword ? "Hide password" : "Show password"
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
                 }
               >
                 {showPassword ? (
-                  <EyeOff size={19} />
+                  <EyeOff size={17} />
                 ) : (
-                  <Eye size={19} />
+                  <Eye size={17} />
                 )}
               </button>
 
             </div>
+
+            <small>
+              Password must contain at least
+              6 characters.
+            </small>
+
           </div>
 
+          {/* Confirm Password */}
           <div className="signup-field">
-            <label>Confirm Password</label>
 
-            <div className="signup-password">
+            <label htmlFor="confirmPassword">
+              Confirm Password
+            </label>
+
+            <div className="signup-input-wrapper">
+
+              <LockKeyhole size={18} />
 
               <input
-                type={showConfirmPassword ? "text" : "password"}
+                id="confirmPassword"
+                type={
+                  showConfirmPassword
+                    ? "text"
+                    : "password"
+                }
                 name="confirmPassword"
                 placeholder="Confirm your password"
-                value={signup.confirmPassword}
+                value={form.confirmPassword}
                 onChange={handleChange}
+                autoComplete="new-password"
               />
 
               <button
                 type="button"
-                className="signup-password-icon"
+                className="signup-password-toggle"
                 onClick={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
+                  setShowConfirmPassword(
+                    (current) => !current
+                  )
                 }
                 aria-label={
                   showConfirmPassword
@@ -198,32 +303,44 @@ function Signup() {
                 }
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={19} />
+                  <EyeOff size={17} />
                 ) : (
-                  <Eye size={19} />
+                  <Eye size={17} />
                 )}
               </button>
 
             </div>
+
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
-            className="signup-button"
+            className="signup-submit"
+            disabled={loading}
           >
-            Create Account
+            {loading
+              ? "Creating Account..."
+              : "Create Account"}
           </button>
 
         </form>
 
+        {/* Login */}
         <div className="signup-login">
-          <p>
-            Already have an account?{" "}
-            <Link to="/login">Login</Link>
-          </p>
+
+          <span>
+            Already have an account?
+          </span>
+
+          <Link to="/login">
+            Login
+          </Link>
+
         </div>
 
       </div>
+
     </div>
   );
 }

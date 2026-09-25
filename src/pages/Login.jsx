@@ -1,42 +1,39 @@
 import "./Login.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  ArrowRight,
-  Plane,
-  ShieldCheck,
-} from "lucide-react";
+import { LockKeyhole, Mail, Eye, EyeOff } from "lucide-react";
 
 function Login() {
   const navigate = useNavigate();
 
-  const [login, setLogin] = useState({
+  const [form, setForm] = useState({
     email: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  function handleChange(e) {
-    setLogin({
-      ...login,
-      [e.target.name]: e.target.value,
-    });
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-    if (!login.email || !login.password) {
-      alert("Please fill all the fields.");
+    if (!form.email.trim() || !form.password) {
+      alert("Please enter your email and password.");
       return;
     }
 
     try {
+      setLoading(true);
+
       const response = await fetch(
         "http://localhost:5000/api/auth/login",
         {
@@ -45,8 +42,8 @@ function Login() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            email: login.email,
-            password: login.password,
+            email: form.email.trim(),
+            password: form.password,
           }),
         }
       );
@@ -54,209 +51,165 @@ function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.message || "Invalid email or password.");
-        return;
+        throw new Error(
+          data.message || "Login failed."
+        );
       }
 
-      // Store login status
-      localStorage.setItem("loggedIn", "true");
+      // Save logged-in user
+      localStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
 
-      // Store logged-in user information
-      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem(
+        "loggedIn",
+        "true"
+      );
 
-      // Go to Home
+      alert("Login successful!");
+
       navigate("/");
     } catch (error) {
       console.error("Login error:", error);
 
       alert(
-        "Unable to connect to the server. Please make sure the TravelHub backend is running."
+        error.message ||
+          "Unable to login. Please try again."
       );
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <div className="login-page">
+
       <div className="login-container">
 
-        {/* Left Showcase Section */}
-        <div className="login-showcase">
+        <div className="login-header">
+          <h1>Welcome Back</h1>
 
-          <div className="login-brand">
-            <div className="login-brand-icon">
-              <Plane size={20} />
-            </div>
-            <span>TravelHub</span>
-          </div>
-
-          <div className="showcase-content">
-            <span className="showcase-label">
-              PLAN • COMPARE • TRAVEL
-            </span>
-
-            <h1>
-              Your journey
-              <br />
-              starts here.
-            </h1>
-
-            <p>
-              Discover destinations, compare travel packages,
-              and find the right travel experience for you.
-            </p>
-          </div>
-
-          <div className="showcase-features">
-
-            <div className="showcase-feature">
-              <ShieldCheck size={18} />
-
-              <div>
-                <strong>Trusted Travel Options</strong>
-
-                <span>
-                  Compare packages from different agencies.
-                </span>
-              </div>
-            </div>
-
-            <div className="showcase-feature">
-              <Plane size={18} />
-
-              <div>
-                <strong>Plan With Confidence</strong>
-
-                <span>
-                  Find the trip that fits your preferences.
-                </span>
-              </div>
-            </div>
-
-          </div>
+          <p>
+            Login to continue your TravelHub journey.
+          </p>
         </div>
 
-        {/* Login Section */}
-        <div className="login-section">
-          <div className="login-card">
+        <form
+          className="login-form"
+          onSubmit={handleSubmit}
+        >
 
-            <div className="login-header">
+          {/* Email */}
+          <div className="login-field">
 
-              <div className="mobile-login-icon">
-                <Plane size={21} />
-              </div>
+            <label htmlFor="email">
+              Email Address
+            </label>
 
-              <h2>Welcome back</h2>
+            <div className="login-input-wrapper">
 
-              <p>
-                Login to continue your journey with TravelHub.
-              </p>
+              <Mail size={18} />
+
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={form.email}
+                onChange={handleChange}
+                autoComplete="email"
+              />
 
             </div>
+          </div>
 
-            <form onSubmit={handleSubmit}>
+          {/* Password */}
+          <div className="login-field">
 
-              {/* Email */}
-              <div className="login-field">
+            <label htmlFor="password">
+              Password
+            </label>
 
-                <label>Email Address</label>
+            <div className="login-input-wrapper">
 
-                <div className="login-input-wrapper">
+              <LockKeyhole size={18} />
 
-                  <Mail size={18} />
+              <input
+                id="password"
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
+                name="password"
+                placeholder="Enter your password"
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="current-password"
+              />
 
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value={login.email}
-                    onChange={handleChange}
-                  />
-
-                </div>
-
-              </div>
-
-              {/* Password */}
-              <div className="login-field">
-
-                <div className="password-label">
-
-                  <label>Password</label>
-
-                  <Link to="/forgot-password">
-                    Forgot Password?
-                  </Link>
-
-                </div>
-
-                <div className="login-input-wrapper">
-
-                  <Lock size={18} />
-
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    placeholder="Enter your password"
-                    value={login.password}
-                    onChange={handleChange}
-                  />
-
-                  <button
-                    type="button"
-                    className="password-icon"
-                    onClick={() =>
-                      setShowPassword(!showPassword)
-                    }
-                    aria-label={
-                      showPassword
-                        ? "Hide password"
-                        : "Show password"
-                    }
-                  >
-                    {showPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
-                  </button>
-
-                </div>
-
-              </div>
-
-              {/* Login Button */}
               <button
-                type="submit"
-                className="login-button"
+                type="button"
+                className="login-password-toggle"
+                onClick={() =>
+                  setShowPassword(
+                    (current) => !current
+                  )
+                }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
               >
-                <span>Login</span>
-                <ArrowRight size={18} />
+                {showPassword ? (
+                  <EyeOff size={17} />
+                ) : (
+                  <Eye size={17} />
+                )}
               </button>
 
-            </form>
-
-            {/* Divider */}
-            <div className="login-divider">
-              <span>New to TravelHub?</span>
             </div>
+          </div>
 
-            {/* Signup */}
-            <Link
-              to="/signup"
-              className="create-account-button"
-            >
-              Create an account
+          {/* Forgot Password */}
+          <div className="login-forgot">
+
+            <Link to="/forgot-password">
+              Forgot Password?
             </Link>
 
-            <p className="login-footer-text">
-              By continuing, you agree to use TravelHub
-              for your travel planning needs.
-            </p>
-
           </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            className="login-submit"
+            disabled={loading}
+          >
+            {loading
+              ? "Logging in..."
+              : "Login"}
+          </button>
+
+        </form>
+
+        {/* Signup */}
+        <div className="login-signup">
+
+          <span>
+            Don't have an account?
+          </span>
+
+          <Link to="/signup">
+            Create an account
+          </Link>
+
         </div>
 
       </div>
+
     </div>
   );
 }
