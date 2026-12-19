@@ -1,3 +1,4 @@
+
 import "./ForgotPassword.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -6,6 +7,9 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
+  Compass,
+  ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 
 function ForgotPassword() {
@@ -17,13 +21,10 @@ function ForgotPassword() {
     confirmPassword: "",
   });
 
-  const [showPassword, setShowPassword] =
-    useState(false);
-
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
-
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -32,6 +33,8 @@ function ForgotPassword() {
       ...current,
       [name]: value,
     }));
+
+    setError("");
   }
 
   async function handleSubmit(event) {
@@ -39,31 +42,24 @@ function ForgotPassword() {
 
     const email = form.email.trim();
 
-    if (
-      !email ||
-      !form.newPassword ||
-      !form.confirmPassword
-    ) {
-      alert("Please fill in all fields.");
+    if (!email || !form.newPassword || !form.confirmPassword) {
+      setError("Please complete all fields.");
       return;
     }
 
     if (form.newPassword.length < 6) {
-      alert(
-        "Password must contain at least 6 characters."
-      );
+      setError("Your new password must contain at least 6 characters.");
       return;
     }
 
-    if (
-      form.newPassword !== form.confirmPassword
-    ) {
-      alert("Passwords do not match.");
+    if (form.newPassword !== form.confirmPassword) {
+      setError("The passwords do not match. Please try again.");
       return;
     }
 
     try {
       setLoading(true);
+      setError("");
 
       const response = await fetch(
         "http://localhost:5000/api/auth/reset-password",
@@ -82,26 +78,18 @@ function ForgotPassword() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message ||
-            "Unable to reset password."
-        );
+        throw new Error(data.message || "Unable to reset password.");
       }
 
       alert(
-        "Password updated successfully! Please login with your new password."
+        "Password updated successfully! Please log in with your new password."
       );
 
       navigate("/login");
     } catch (error) {
-      console.error(
-        "Reset password error:",
-        error
-      );
-
-      alert(
-        error.message ||
-          "Unable to reset password. Please try again."
+      console.error("Reset password error:", error);
+      setError(
+        error.message || "Unable to reset your password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -109,184 +97,182 @@ function ForgotPassword() {
   }
 
   return (
-    <div className="forgot-password-page">
-
-      <div className="forgot-password-container">
-
-        <div className="forgot-password-header">
-
-          <div className="forgot-password-icon">
-            <LockKeyhole size={28} />
-          </div>
-
-          <h1>Reset Your Password</h1>
-
-          <p>
-            Enter your registered email and
-            create a new password for your
-            TravelHub account.
-          </p>
-
-        </div>
-
-        <form
-          className="forgot-password-form"
-          onSubmit={handleSubmit}
-        >
-
-          {/* Email */}
-          <div className="forgot-password-field">
-
-            <label htmlFor="email">
-              Email Address
-            </label>
-
-            <div className="forgot-password-input">
-
-              <Mail size={18} />
-
-              <input
-                id="email"
-                type="email"
-                name="email"
-                placeholder="Enter your registered email"
-                value={form.email}
-                onChange={handleChange}
-                autoComplete="email"
-              />
-
-            </div>
-
-          </div>
-
-          {/* New Password */}
-          <div className="forgot-password-field">
-
-            <label htmlFor="newPassword">
-              New Password
-            </label>
-
-            <div className="forgot-password-input">
-
-              <LockKeyhole size={18} />
-
-              <input
-                id="newPassword"
-                type={
-                  showPassword
-                    ? "text"
-                    : "password"
-                }
-                name="newPassword"
-                placeholder="Enter new password"
-                value={form.newPassword}
-                onChange={handleChange}
-                autoComplete="new-password"
-              />
-
-              <button
-                type="button"
-                className="forgot-password-toggle"
-                onClick={() =>
-                  setShowPassword(
-                    (current) => !current
-                  )
-                }
-                aria-label={
-                  showPassword
-                    ? "Hide password"
-                    : "Show password"
-                }
-              >
-                {showPassword ? (
-                  <EyeOff size={17} />
-                ) : (
-                  <Eye size={17} />
-                )}
-              </button>
-
-            </div>
-
-            <small>
-              Password must contain at least
-              6 characters.
-            </small>
-
-          </div>
-
-          {/* Confirm Password */}
-          <div className="forgot-password-field">
-
-            <label htmlFor="confirmPassword">
-              Confirm New Password
-            </label>
-
-            <div className="forgot-password-input">
-
-              <LockKeyhole size={18} />
-
-              <input
-                id="confirmPassword"
-                type={
-                  showConfirmPassword
-                    ? "text"
-                    : "password"
-                }
-                name="confirmPassword"
-                placeholder="Confirm new password"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                autoComplete="new-password"
-              />
-
-              <button
-                type="button"
-                className="forgot-password-toggle"
-                onClick={() =>
-                  setShowConfirmPassword(
-                    (current) => !current
-                  )
-                }
-                aria-label={
-                  showConfirmPassword
-                    ? "Hide password"
-                    : "Show password"
-                }
-              >
-                {showConfirmPassword ? (
-                  <EyeOff size={17} />
-                ) : (
-                  <Eye size={17} />
-                )}
-              </button>
-
-            </div>
-
-          </div>
-
-          <button
-            type="submit"
-            className="forgot-password-submit"
-            disabled={loading}
-          >
-            {loading
-              ? "Updating Password..."
-              : "Update Password"}
-          </button>
-
-        </form>
-
-        <div className="forgot-password-login">
-
-          <Link to="/login">
-            ← Back to Login
+    <main className="forgot-password-page">
+      <section className="forgot-password-layout">
+        <div className="forgot-password-visual">
+          <Link to="/" className="forgot-password-brand">
+            <span className="forgot-password-brand-icon">
+              <Compass size={25} />
+            </span>
+            <span>
+              Travel<span className="forgot-password-brand-highlight">Hub</span>
+            </span>
           </Link>
 
+          <div className="forgot-password-visual-content">
+            <span className="forgot-password-eyebrow">
+              YOUR JOURNEY CONTINUES
+            </span>
+            <h2>A fresh start is just around the corner.</h2>
+            <p>
+              Get back to discovering destinations, comparing travel packages,
+              and planning your next memorable trip.
+            </p>
+
+            <div className="forgot-password-trust">
+              <ShieldCheck size={23} />
+              <span>
+                <strong>Account security matters</strong>
+                <small>Choose a password you can keep secure.</small>
+              </span>
+            </div>
+          </div>
+
+          <p className="forgot-password-visual-footer">
+            Discover. Compare. Connect.
+          </p>
         </div>
 
-      </div>
+        <div className="forgot-password-panel">
+          <div className="forgot-password-container">
+            <Link to="/" className="forgot-password-mobile-brand">
+              <Compass size={21} />
+              TravelHub
+            </Link>
 
-    </div>
+            <div className="forgot-password-header">
+              <div className="forgot-password-icon">
+                <LockKeyhole size={25} />
+              </div>
+
+              <span className="forgot-password-eyebrow">
+                ACCOUNT RECOVERY
+              </span>
+
+              <h1>Reset your password</h1>
+
+              <p>
+                Enter your registered email and choose a new password to
+                regain access to your TravelHub account.
+              </p>
+            </div>
+
+            <form
+              className="forgot-password-form"
+              onSubmit={handleSubmit}
+            >
+              {error && (
+                <div className="forgot-password-error" role="alert">
+                  {error}
+                </div>
+              )}
+
+              <div className="forgot-password-field">
+                <label htmlFor="reset-email">Email address</label>
+
+                <div className="forgot-password-input">
+                  <Mail size={18} />
+                  <input
+                    id="reset-email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your registered email"
+                    value={form.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="forgot-password-field">
+                <label htmlFor="reset-new-password">New password</label>
+
+                <div className="forgot-password-input">
+                  <LockKeyhole size={18} />
+                  <input
+                    id="reset-new-password"
+                    type={showPassword ? "text" : "password"}
+                    name="newPassword"
+                    placeholder="Create a new password"
+                    value={form.newPassword}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="forgot-password-toggle"
+                    onClick={() => setShowPassword((current) => !current)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+
+                <small>Use at least 6 characters.</small>
+              </div>
+
+              <div className="forgot-password-field">
+                <label htmlFor="reset-confirm-password">
+                  Confirm new password
+                </label>
+
+                <div className="forgot-password-input">
+                  <LockKeyhole size={18} />
+                  <input
+                    id="reset-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Enter your new password again"
+                    value={form.confirmPassword}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="forgot-password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword((current) => !current)
+                    }
+                    aria-label={
+                      showConfirmPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={17} />
+                    ) : (
+                      <Eye size={17} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="forgot-password-submit"
+                disabled={loading}
+              >
+                {loading ? "Updating password..." : "Update password"}
+                {!loading && <ArrowRight size={18} />}
+              </button>
+            </form>
+
+            <div className="forgot-password-login">
+              <Link to="/login">← Back to login</Link>
+            </div>
+
+            <p className="forgot-password-note">
+              Remembered your password? You can return to the login page
+              anytime.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
